@@ -1,0 +1,53 @@
+{
+    "common": {
+        "language": "Language"
+    },
+    "welcome": {
+        "pageTitle": "Home",
+        "badge": "FansAPI · Stripe Integration",
+        "title": "Welcome",
+        "subtitle": "Choose a section to manage the project or test payments with Stripe.",
+        "admin": {
+            "title": "Admin Panel",
+            "description": "Manage data, payment statuses, and incoming Stripe webhook events.",
+            "cta": "Open Panel"
+        },
+        "stripe": {
+            "title": "Stripe Payment",
+            "description": "Run a test payment and verify your Stripe Checkout integration.",
+            "cta": "Go to Payment"
+        }
+    },
+    "stripe": {
+        "pageTitle": "Stripe Payment",
+        "backHome": "Back to Home",
+        "badge": "Mock Payment · Test Mode",
+        "title": "Stripe Checkout",
+        "subtitle": "Select a currency and enter an amount to simulate a Stripe payment.",
+        "currencyLabel": "Currency",
+        "currencies": {
+            "EUR": "Euro",
+            "USD": "US Dollar",
+            "UAH": "Ukrainian Hryvnia"
+        },
+        "amountLabel": "Amount",
+        "amountPlaceholder": "0.00",
+        "amountError": "Enter a valid amount greater than 0.",
+        "quickAmounts": "Quick select",
+        "summaryTitle": "Payment summary",
+        "totalLabel": "Total to pay",
+        "minorUnitsLabel": "Amount in minor units",
+        "modeLabel": "Mode",
+        "modeValue": "Frontend mock (no real charge)",
+        "payButton": "Pay with Stripe",
+        "processingButton": "Processing...",
+        "success": {
+            "title": "Mock payment succeeded",
+            "description": "Simulated payment completed. No real funds were charged.",
+            "paymentId": "Payment ID",
+            "status": "Status",
+            "statusValue": "succeeded",
+            "resetButton": "Create another payment"
+        }
+    }
+}

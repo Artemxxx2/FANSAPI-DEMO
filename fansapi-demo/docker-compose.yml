@@ -1,0 +1,40 @@
+services:
+    db:
+        image: postgres:15
+        container_name: laravel-postgres
+        environment:
+            POSTGRES_DB: fansapi_db
+            POSTGRES_USER: fansapi_user
+            POSTGRES_PASSWORD: fansapi_password
+        ports:
+            - '5432:5432'
+        volumes:
+            - db-data:/var/lib/postgresql/data
+
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile-php
+        container_name: laravel-php
+        working_dir: /var/www/html
+        volumes:
+            - ./:/var/www/html
+            - /var/www/html/vendor
+        expose:
+            - '9000'
+        depends_on:
+            - db
+
+    nginx:
+        image: nginx:alpine
+        container_name: laravel-nginx
+        ports:
+            - '8000:80'
+        volumes:
+            - ./:/var/www/html
+            - ./docker/nginx/conf.d:/etc/nginx/conf.d
+        depends_on:
+            - app
+
+volumes:
+    db-data:

@@ -1,0 +1,32 @@
+FROM php:8.4-fpm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev \
+        unzip \
+        libzip-dev \
+        libonig-dev \
+    && docker-php-ext-install -j$(nproc) \
+        pdo_pgsql zip mbstring bcmath \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+COPY composer.json composer.lock ./
+
+RUN mkdir -p vendor && chown -R www-data:www-data vendor
+
+RUN composer install --no-interaction --no-scripts --no-autoloader
+
+COPY . .
+
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views
+
+RUN composer dump-autoload --optimize
+
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
+EXPOSE 9000
+
+CMD ["php-fpm"]

@@ -1,0 +1,53 @@
+{
+    "common": {
+        "language": "Keel"
+    },
+    "welcome": {
+        "pageTitle": "Avaleht",
+        "badge": "FansAPI · Stripe'i integratsioon",
+        "title": "Tere tulemast",
+        "subtitle": "Valige jaotis projekti haldamiseks või Stripe'i kaudu maksete testimiseks.",
+        "admin": {
+            "title": "Halduspaneel",
+            "description": "Andmete, maksete staatuste ja sissetulevate Stripe'i webhooki sündmuste haldamine.",
+            "cta": "Ava paneel"
+        },
+        "stripe": {
+            "title": "Stripe'i makse",
+            "description": "Tehke testmakse ja kontrollige Stripe Checkouti integratsiooni.",
+            "cta": "Mine maksma"
+        }
+    },
+    "stripe": {
+        "pageTitle": "Stripe'i makse",
+        "backHome": "Tagasi avalehele",
+        "badge": "Testmakse · Simulatsioonirežiim",
+        "title": "Stripe Checkout",
+        "subtitle": "Valige valuuta ja sisestage summa Stripe'i makse simuleerimiseks.",
+        "currencyLabel": "Valuuta",
+        "currencies": {
+            "EUR": "Euro",
+            "USD": "USA dollar",
+            "UAH": "Ukraina grivna"
+        },
+        "amountLabel": "Summa",
+        "amountPlaceholder": "0.00",
+        "amountError": "Sisestage kehtiv summa, mis on suurem kui 0.",
+        "quickAmounts": "Kiirvalik",
+        "summaryTitle": "Makse kokkuvõte",
+        "totalLabel": "Maksta kokku",
+        "minorUnitsLabel": "Summa väikseimates ühikutes",
+        "modeLabel": "Režiim",
+        "modeValue": "Esiotsa simulatsioon (päris tasu ei võeta)",
+        "payButton": "Maksa Stripe'iga",
+        "processingButton": "Töötlemine...",
+        "success": {
+            "title": "Simuleeritud makse õnnestus",
+            "description": "Testmakse on lõpetatud. Päris raha ei debiteeritud.",
+            "paymentId": "Makse ID",
+            "status": "Staatus",
+            "statusValue": "succeeded",
+            "resetButton": "Loo uus makse"
+        }
+    }
+}

@@ -1,0 +1,53 @@
+{
+    "common": {
+        "language": "Мова"
+    },
+    "welcome": {
+        "pageTitle": "Головна",
+        "badge": "FansAPI · Інтеграція зі Stripe",
+        "title": "Ласкаво просимо",
+        "subtitle": "Оберіть потрібний розділ для керування проєктом або тестування оплати через Stripe.",
+        "admin": {
+            "title": "Адмін-панель",
+            "description": "Керування даними, статусами платежів та вхідними подіями Stripe webhook.",
+            "cta": "Відкрити панель"
+        },
+        "stripe": {
+            "title": "Оплата Stripe",
+            "description": "Створення тестового платежу та перевірка інтеграції зі Stripe Checkout.",
+            "cta": "Перейти до оплати"
+        }
+    },
+    "stripe": {
+        "pageTitle": "Оплата Stripe",
+        "backHome": "На головну",
+        "badge": "Моковий платіж · Тестовий режим",
+        "title": "Оплата через Stripe",
+        "subtitle": "Оберіть валюту та введіть суму для симуляції оплати через Stripe.",
+        "currencyLabel": "Валюта",
+        "currencies": {
+            "EUR": "Євро",
+            "USD": "Долар США",
+            "UAH": "Українська гривня"
+        },
+        "amountLabel": "Сума",
+        "amountPlaceholder": "0.00",
+        "amountError": "Введіть коректну суму більше 0.",
+        "quickAmounts": "Швидкий вибір",
+        "summaryTitle": "Деталі платежу",
+        "totalLabel": "До сплати",
+        "minorUnitsLabel": "У мінімальних одиницях",
+        "modeLabel": "Режим",
+        "modeValue": "Фронтенд-мок (без реального списання)",
+        "payButton": "Оплатити через Stripe",
+        "processingButton": "Обробка...",
+        "success": {
+            "title": "Моковий платіж успішний",
+            "description": "Тестову оплату виконано. Реальні кошти не списувались.",
+            "paymentId": "ID платежу",
+            "status": "Статус",
+            "statusValue": "succeeded",
+            "resetButton": "Створити новий платіж"
+        }
+    }
+}
