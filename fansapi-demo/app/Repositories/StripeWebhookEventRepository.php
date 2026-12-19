@@ -4,9 +4,18 @@ namespace App\Repositories;
 
 use App\Enums\StripeWebhookEventStatus;
 use App\Models\StripeWebhookEvent;
+use Illuminate\Database\Eloquent\Collection;
 
 class StripeWebhookEventRepository
 {
+    /**
+     * @return Collection<int, StripeWebhookEvent>
+     */
+    public function getLatest(int $limit = 100): Collection
+    {
+        return StripeWebhookEvent::latest()->limit($limit)->get();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */

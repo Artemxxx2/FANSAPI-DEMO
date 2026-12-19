@@ -50,5 +50,43 @@
             "statusValue": "succeeded",
             "resetButton": "Loo uus makse"
         }
+    },
+    "admin": {
+        "home": "Avaleht",
+        "login": {
+            "pageTitle": "Administraatori sisselogimine",
+            "title": "Halduspaneel",
+            "subtitle": "Logige sisse administraatori kontoga",
+            "emailLabel": "E-post",
+            "emailPlaceholder": "admin@example.com",
+            "passwordLabel": "Parool",
+            "submit": "Logi sisse",
+            "submitting": "Sisselogimine..."
+        },
+        "dashboard": {
+            "pageTitle": "Administraatori töölaud",
+            "title": "Administraatori töölaud",
+            "logout": "Logi välja",
+            "payments": {
+                "title": "Stripe'i maksed",
+                "description": "Viimased maksed. Täieliku tagasimakse tegemiseks vajutage Tagasta.",
+                "empty": "Makseid veel pole.",
+                "columns": {
+                    "id": "ID",
+                    "amount": "Summa",
+                    "status": "Staatus",
+                    "email": "E-post",
+                    "created": "Loodud",
+                    "action": "Tegevus"
+                },
+                "refund": "Tagasta",
+                "refunding": "Tagastamine..."
+            },
+            "webhooks": {
+                "title": "Stripe'i webhooki sündmused",
+                "description": "Sissetulevate webhookide logi. JSON payloadi nägemiseks klõpsake real.",
+                "empty": "Webhooki sündmusi veel pole."
+            }
+        }
     }
 }

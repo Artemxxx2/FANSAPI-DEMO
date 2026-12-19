@@ -8,4 +8,5 @@ enum StripePaymentStatus: string
     case Succeeded = 'succeeded';
     case Failed = 'failed';
     case Expired = 'expired';
+    case Refunded = 'refunded';
 }

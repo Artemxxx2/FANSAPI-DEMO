@@ -4,9 +4,18 @@ namespace App\Repositories;
 
 use App\Enums\StripePaymentStatus;
 use App\Models\StripePayment;
+use Illuminate\Database\Eloquent\Collection;
 
 class StripePaymentRepository
 {
+    /**
+     * @return Collection<int, StripePayment>
+     */
+    public function getLatest(int $limit = 100): Collection
+    {
+        return StripePayment::latest()->limit($limit)->get();
+    }
+
     public function findBySessionId(string $sessionId): ?StripePayment
     {
         return StripePayment::where('stripe_session_id', $sessionId)->first();
@@ -50,5 +59,10 @@ class StripePaymentRepository
     {
         return StripePayment::where('stripe_payment_intent_id', $paymentIntentId)
             ->update(['status' => StripePaymentStatus::Failed]);
+    }
+
+    public function markRefunded(StripePayment $payment): StripePayment
+    {
+        return $this->update($payment, ['status' => StripePaymentStatus::Refunded]);
     }
 }

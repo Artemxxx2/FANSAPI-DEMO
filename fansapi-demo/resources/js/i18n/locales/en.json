@@ -50,5 +50,43 @@
             "statusValue": "succeeded",
             "resetButton": "Create another payment"
         }
+    },
+    "admin": {
+        "home": "Home",
+        "login": {
+            "pageTitle": "Admin Login",
+            "title": "Admin Panel",
+            "subtitle": "Sign in with your administrator account",
+            "emailLabel": "Email",
+            "emailPlaceholder": "admin@example.com",
+            "passwordLabel": "Password",
+            "submit": "Sign in",
+            "submitting": "Signing in..."
+        },
+        "dashboard": {
+            "pageTitle": "Admin Dashboard",
+            "title": "Admin Dashboard",
+            "logout": "Logout",
+            "payments": {
+                "title": "Stripe Payments",
+                "description": "Recent payments. Use Refund to issue a full refund via Stripe.",
+                "empty": "No payments yet.",
+                "columns": {
+                    "id": "ID",
+                    "amount": "Amount",
+                    "status": "Status",
+                    "email": "Email",
+                    "created": "Created",
+                    "action": "Action"
+                },
+                "refund": "Refund",
+                "refunding": "Refunding..."
+            },
+            "webhooks": {
+                "title": "Stripe Webhook Events",
+                "description": "Incoming webhook log. Click any row to inspect payload JSON.",
+                "empty": "No webhook events yet."
+            }
+        }
     }
 }

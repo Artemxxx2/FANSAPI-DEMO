@@ -29,6 +29,42 @@ class StripeService
     }
 
     /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, StripePayment>
+     */
+    public function getLatestPayments(int $limit = 100)
+    {
+        return $this->paymentRepository->getLatest($limit);
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, StripeWebhookEvent>
+     */
+    public function getLatestWebhookEvents(int $limit = 100)
+    {
+        return $this->webhookEventRepository->getLatest($limit);
+    }
+
+    /**
+     * Issue a full refund for a succeeded Stripe payment and mark it refunded in DB.
+     */
+    public function refundPayment(StripePayment $payment): StripePayment
+    {
+        if ($payment->status !== StripePaymentStatus::Succeeded) {
+            throw new RuntimeException('Only succeeded payments can be refunded.');
+        }
+
+        if (! is_string($payment->stripe_payment_intent_id) || $payment->stripe_payment_intent_id === '') {
+            throw new RuntimeException('Payment does not have a Stripe PaymentIntent ID.');
+        }
+
+        $this->makeClient()->refunds->create([
+            'payment_intent' => $payment->stripe_payment_intent_id,
+        ]);
+
+        return $this->paymentRepository->markRefunded($payment);
+    }
+
+    /**
      * Create a Stripe Checkout Session and persist a pending StripePayment record.
      */
     public function createCheckoutSession(string $currency, float $amount): StripePayment

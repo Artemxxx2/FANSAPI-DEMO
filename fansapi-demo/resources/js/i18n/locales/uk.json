@@ -50,5 +50,43 @@
             "statusValue": "succeeded",
             "resetButton": "Створити новий платіж"
         }
+    },
+    "admin": {
+        "home": "Головна",
+        "login": {
+            "pageTitle": "Вхід в адмін-панель",
+            "title": "Адмін-панель",
+            "subtitle": "Увійдіть за допомогою облікового запису адміністратора",
+            "emailLabel": "Email",
+            "emailPlaceholder": "admin@example.com",
+            "passwordLabel": "Пароль",
+            "submit": "Увійти",
+            "submitting": "Вхід..."
+        },
+        "dashboard": {
+            "pageTitle": "Панель адміністратора",
+            "title": "Панель адміністратора",
+            "logout": "Вийти",
+            "payments": {
+                "title": "Платежі Stripe",
+                "description": "Останні платежі. Натисніть Повернути для повного повернення через Stripe.",
+                "empty": "Платежів ще немає.",
+                "columns": {
+                    "id": "ID",
+                    "amount": "Сума",
+                    "status": "Статус",
+                    "email": "Email",
+                    "created": "Створено",
+                    "action": "Дія"
+                },
+                "refund": "Повернути",
+                "refunding": "Повернення..."
+            },
+            "webhooks": {
+                "title": "Події Stripe Webhook",
+                "description": "Журнал вхідних вебхуків. Натисніть на рядок, щоб переглянути JSON payload.",
+                "empty": "Подій webhook ще немає."
+            }
+        }
     }
 }
