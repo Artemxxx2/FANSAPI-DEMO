@@ -86,7 +86,43 @@
                 "title": "Stripe'i webhooki sündmused",
                 "description": "Sissetulevate webhookide logi. JSON payloadi nägemiseks klõpsake real.",
                 "empty": "Webhooki sündmusi veel pole."
+            },
+            "twoFactorAlert": {
+                "title": "Kaheastmeline autentimine pole lubatud",
+                "description": "Kaitske oma administraatori kontot, lubades 2FA.",
+                "cta": "Seadista 2FA"
             }
+        },
+        "twoFactor": {
+            "pageTitle": "Administraatori 2FA seaded",
+            "title": "Kaheastmeline autentimine",
+            "subtitle": "Halda administraatori konto 2FA kaitset.",
+            "backToDashboard": "Tagasi töölauale",
+            "statusEnabled": "Lubatud",
+            "statusPending": "Ootab kinnitamist",
+            "statusDisabled": "Keelatud",
+            "enableButton": "Luba 2FA",
+            "scanDescription": "Skannige QR-kood autentimisrakendusega ja sisestage kinnitamiseks 6-kohaline kood.",
+            "setupKeyLabel": "Seadistusvõti",
+            "codeLabel": "Autentimiskood",
+            "codePlaceholder": "123456",
+            "confirmButton": "Kinnita ja luba",
+            "recoveryCodesTitle": "Taastekoodid",
+            "recoveryCodesDescription": "Hoidke neid koode turvalises kohas. Iga koodi saab kasutada ühe korra.",
+            "regenerateButton": "Genereeri uued koodid",
+            "disableButton": "Keela 2FA"
+        },
+        "twoFactorChallenge": {
+            "pageTitle": "2FA kontrollimine",
+            "title": "Kaheastmeline autentimine",
+            "subtitleCode": "Sisestage autentimisrakendusest 6-kohaline kood.",
+            "subtitleRecovery": "Sisestage üks oma taastekoodidest.",
+            "codeLabel": "Autentimiskood",
+            "recoveryCodeLabel": "Taastekood",
+            "submit": "Kinnita",
+            "submitting": "Kontrollimine...",
+            "useRecovery": "Kasuta taastekoodi",
+            "useCode": "Kasuta autentimiskoodi"
         }
     }
 }

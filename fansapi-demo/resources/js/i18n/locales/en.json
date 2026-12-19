@@ -86,7 +86,43 @@
                 "title": "Stripe Webhook Events",
                 "description": "Incoming webhook log. Click any row to inspect payload JSON.",
                 "empty": "No webhook events yet."
+            },
+            "twoFactorAlert": {
+                "title": "Two-factor authentication is not enabled",
+                "description": "Protect your administrator account by enabling 2FA.",
+                "cta": "Set up 2FA"
             }
+        },
+        "twoFactor": {
+            "pageTitle": "Admin 2FA Settings",
+            "title": "Two-Factor Authentication",
+            "subtitle": "Manage 2FA protection for your administrator account.",
+            "backToDashboard": "Back to Dashboard",
+            "statusEnabled": "Enabled",
+            "statusPending": "Pending confirmation",
+            "statusDisabled": "Disabled",
+            "enableButton": "Enable 2FA",
+            "scanDescription": "Scan this QR code with your authenticator app and enter the 6-digit code to confirm.",
+            "setupKeyLabel": "Setup key",
+            "codeLabel": "Authentication code",
+            "codePlaceholder": "123456",
+            "confirmButton": "Confirm & Enable",
+            "recoveryCodesTitle": "Recovery codes",
+            "recoveryCodesDescription": "Store these codes in a safe place. Each code can be used once.",
+            "regenerateButton": "Regenerate codes",
+            "disableButton": "Disable 2FA"
+        },
+        "twoFactorChallenge": {
+            "pageTitle": "Two-Factor Verification",
+            "title": "Two-Factor Authentication",
+            "subtitleCode": "Enter the 6-digit code from your authenticator app.",
+            "subtitleRecovery": "Enter one of your emergency recovery codes.",
+            "codeLabel": "Authentication code",
+            "recoveryCodeLabel": "Recovery code",
+            "submit": "Verify",
+            "submitting": "Verifying...",
+            "useRecovery": "Use a recovery code",
+            "useCode": "Use an authentication code"
         }
     }
 }

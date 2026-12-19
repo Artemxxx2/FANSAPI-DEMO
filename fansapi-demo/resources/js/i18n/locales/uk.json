@@ -86,7 +86,43 @@
                 "title": "Події Stripe Webhook",
                 "description": "Журнал вхідних вебхуків. Натисніть на рядок, щоб переглянути JSON payload.",
                 "empty": "Подій webhook ще немає."
+            },
+            "twoFactorAlert": {
+                "title": "Двофакторну автентифікацію не увімкнено",
+                "description": "Захистіть обліковий запис адміністратора, увімкнувши 2FA.",
+                "cta": "Налаштувати 2FA"
             }
+        },
+        "twoFactor": {
+            "pageTitle": "Налаштування 2FA адміна",
+            "title": "Двофакторна автентифікація",
+            "subtitle": "Керуйте захистом 2FA для облікового запису адміністратора.",
+            "backToDashboard": "Назад до панелі",
+            "statusEnabled": "Увімкнено",
+            "statusPending": "Очікує підтвердження",
+            "statusDisabled": "Вимкнено",
+            "enableButton": "Увімкнути 2FA",
+            "scanDescription": "Відскануйте QR-код у додатку-автентифікаторі та введіть 6-значний код для підтвердження.",
+            "setupKeyLabel": "Ключ налаштування",
+            "codeLabel": "Код автентифікації",
+            "codePlaceholder": "123456",
+            "confirmButton": "Підтвердити та увімкнути",
+            "recoveryCodesTitle": "Коди відновлення",
+            "recoveryCodesDescription": "Збережіть ці коди у безпечному місці. Кожен код можна використати один раз.",
+            "regenerateButton": "Згенерувати нові коди",
+            "disableButton": "Вимкнути 2FA"
+        },
+        "twoFactorChallenge": {
+            "pageTitle": "Перевірка 2FA",
+            "title": "Двофакторна автентифікація",
+            "subtitleCode": "Введіть 6-значний код з додатка-автентифікатора.",
+            "subtitleRecovery": "Введіть один із резервних кодів відновлення.",
+            "codeLabel": "Код автентифікації",
+            "recoveryCodeLabel": "Код відновлення",
+            "submit": "Підтвердити",
+            "submitting": "Перевірка...",
+            "useRecovery": "Використати код відновлення",
+            "useCode": "Використати код автентифікації"
         }
     }
 }

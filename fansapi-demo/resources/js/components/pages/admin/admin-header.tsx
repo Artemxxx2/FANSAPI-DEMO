@@ -36,13 +36,18 @@ export function AdminHeader({ admin }: AdminHeaderProps) {
 
                 <div className="flex items-center gap-3">
                     <LanguageSwitcher />
-                    <Badge variant="secondary" className="gap-1.5">
-                        <ShieldCheck className="size-3.5" />
-                        <span>
-                            {admin.email}
-                            {admin.hasTwoFactor ? ' · 2FA' : ''}
-                        </span>
-                    </Badge>
+                    <Link href="/admin/two-factor">
+                        <Badge
+                            variant="secondary"
+                            className="cursor-pointer gap-1.5 hover:bg-secondary/80"
+                        >
+                            <ShieldCheck className="size-3.5" />
+                            <span>
+                                {admin.email}
+                                {admin.hasTwoFactor ? ' · 2FA' : ''}
+                            </span>
+                        </Badge>
+                    </Link>
                     <Button
                         type="button"
                         variant="outline"
