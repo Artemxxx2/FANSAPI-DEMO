@@ -24,7 +24,7 @@ class AdminDashboardController extends Controller
             ->map(fn (StripePayment $payment) => [
                 ...$payment->toReceiptArray(),
                 'rawId' => $payment->id,
-                'amount' => (float) $payment->amount,
+                'amount' => bcdiv((string) $payment->amount_minor, '100', 2),
                 'createdAt' => $payment->created_at?->toDateTimeString(),
                 'paidAt' => $payment->paid_at?->toDateTimeString(),
             ]);

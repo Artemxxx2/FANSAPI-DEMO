@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Enums\StripeWebhookEventStatus;
 use App\Models\StripeWebhookEvent;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class StripeWebhookEventRepository
 {
@@ -21,10 +22,19 @@ class StripeWebhookEventRepository
      */
     public function firstOrCreateByEventId(string $stripeEventId, array $attributes): StripeWebhookEvent
     {
-        return StripeWebhookEvent::firstOrCreate(
-            ['stripe_event_id' => $stripeEventId],
-            $attributes,
-        );
+        try {
+            return StripeWebhookEvent::firstOrCreate(
+                ['stripe_event_id' => $stripeEventId],
+                $attributes,
+            );
+        } catch (UniqueConstraintViolationException) {
+            return StripeWebhookEvent::where('stripe_event_id', $stripeEventId)->firstOrFail();
+        }
+    }
+
+    public function lockById(int $id): ?StripeWebhookEvent
+    {
+        return StripeWebhookEvent::whereKey($id)->lockForUpdate()->first();
     }
 
     public function markProcessed(StripeWebhookEvent $event): StripeWebhookEvent

@@ -77,7 +77,7 @@ class StripePayment extends Model
             'sessionId' => $this->stripe_session_id,
             'currency' => strtoupper($this->currency),
             'symbol' => $symbol,
-            'formattedAmount' => $symbol.number_format((float) $this->amount, 2, '.', ''),
+            'formattedAmount' => $symbol.bcdiv((string) $this->amount_minor, '100', 2),
             'minorUnits' => $this->amount_minor,
             'status' => $this->status->value,
             'customerEmail' => $this->customer_email,

@@ -21,6 +21,11 @@ class StripePaymentRepository
         return StripePayment::where('stripe_session_id', $sessionId)->first();
     }
 
+    public function lockById(int $id): ?StripePayment
+    {
+        return StripePayment::whereKey($id)->lockForUpdate()->first();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */

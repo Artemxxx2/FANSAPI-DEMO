@@ -8,7 +8,7 @@ final readonly class StripeCheckoutSessionData
 
     public function __construct(
         public string $currency,
-        public float $amount,
+        public string $amount,
         public int $amountMinor,
         public string $productName,
         public string $successUrl,
@@ -17,15 +17,19 @@ final readonly class StripeCheckoutSessionData
 
     public static function fromInput(
         string $currency,
-        float $amount,
+        string $amount,
         string $productName = self::DEFAULT_PRODUCT_NAME,
     ): self {
-        $roundedAmount = round($amount, 2);
+        $normalized = str_replace(',', '.', trim($amount));
+        /** @var numeric-string $numericAmount */
+        $numericAmount = is_numeric($normalized) ? $normalized : '0';
+        $amountMinor = (int) bcmul($numericAmount, '100', 0);
+        $formattedAmount = bcdiv((string) $amountMinor, '100', 2);
 
         return new self(
             currency: strtoupper($currency),
-            amount: $roundedAmount,
-            amountMinor: (int) round($roundedAmount * 100),
+            amount: $formattedAmount,
+            amountMinor: $amountMinor,
             productName: $productName,
             successUrl: route('stripe', ['status' => 'success']).'&session_id={CHECKOUT_SESSION_ID}',
             cancelUrl: route('stripe', ['status' => 'cancelled']),

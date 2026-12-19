@@ -11,6 +11,7 @@ use App\Models\StripeWebhookEvent;
 use App\Repositories\StripePaymentRepository;
 use App\Repositories\StripeWebhookEventRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Stripe\StripeClient;
@@ -50,25 +51,40 @@ class StripeService
      */
     public function refundPayment(StripePayment $payment): StripePayment
     {
+        $paymentIntentId = $payment->stripe_payment_intent_id;
+
+        if (! is_string($paymentIntentId) || $paymentIntentId === '') {
+            throw new RuntimeException('Payment does not have a Stripe PaymentIntent ID.');
+        }
+
         if ($payment->status !== StripePaymentStatus::Succeeded) {
             throw new RuntimeException('Only succeeded payments can be refunded.');
         }
 
-        if (! is_string($payment->stripe_payment_intent_id) || $payment->stripe_payment_intent_id === '') {
-            throw new RuntimeException('Payment does not have a Stripe PaymentIntent ID.');
-        }
+        $this->makeClient()->refunds->create(
+            ['payment_intent' => $paymentIntentId],
+            ['idempotency_key' => 'refund_'.$paymentIntentId],
+        );
 
-        $this->makeClient()->refunds->create([
-            'payment_intent' => $payment->stripe_payment_intent_id,
-        ]);
+        return DB::transaction(function () use ($payment): StripePayment {
+            $locked = $this->paymentRepository->lockById($payment->id);
 
-        return $this->paymentRepository->markRefunded($payment);
+            if (! $locked || $locked->status === StripePaymentStatus::Refunded) {
+                return $locked ?? $payment;
+            }
+
+            if (! $locked->status->canTransitionTo(StripePaymentStatus::Refunded)) {
+                return $locked;
+            }
+
+            return $this->paymentRepository->markRefunded($locked);
+        });
     }
 
     /**
      * Create a Stripe Checkout Session and persist a pending StripePayment record.
      */
-    public function createCheckoutSession(string $currency, float $amount): StripePayment
+    public function createCheckoutSession(string $currency, string $amount): StripePayment
     {
         $sessionData = StripeCheckoutSessionData::fromInput($currency, $amount);
         $session = $this->makeClient()->checkout->sessions->create($sessionData->toStripePayload());
@@ -142,8 +158,18 @@ class StripeService
         ]);
 
         try {
-            $this->webhookDispatcher->dispatch($event->type, $payload);
-            $this->webhookEventRepository->markProcessed($event);
+            return DB::transaction(function () use ($event, $payload, $shouldRetry): array {
+                $lockedEvent = $this->webhookEventRepository->lockById($event->id) ?? $event;
+
+                if ($shouldRetry && $lockedEvent->status === StripeWebhookEventStatus::Processed) {
+                    return ['event' => $lockedEvent, 'duplicate' => true, 'failed' => false];
+                }
+
+                $this->webhookDispatcher->dispatch($lockedEvent->type, $payload);
+                $this->webhookEventRepository->markProcessed($lockedEvent);
+
+                return ['event' => $lockedEvent, 'duplicate' => false, 'failed' => false];
+            });
         } catch (Throwable $e) {
             $this->webhookEventRepository->markFailed($event, $e->getMessage());
 
@@ -155,8 +181,6 @@ class StripeService
 
             return ['event' => $event, 'duplicate' => false, 'failed' => true];
         }
-
-        return ['event' => $event, 'duplicate' => false, 'failed' => false];
     }
 
     private function makeClient(): StripeClient

@@ -64,13 +64,13 @@ class StripePaymentController extends Controller
         try {
             $payment = $this->stripeService->createCheckoutSession(
                 $request->string('currency')->toString(),
-                $request->float('amount'),
+                $request->string('amount')->toString(),
             );
         } catch (Throwable $e) {
             Log::error('Stripe Checkout session creation failed.', [
                 'error' => $e->getMessage(),
                 'currency' => $request->string('currency')->toString(),
-                'amount' => $request->float('amount'),
+                'amount' => $request->string('amount')->toString(),
             ]);
 
             return response()->json([
