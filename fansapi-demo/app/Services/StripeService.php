@@ -188,6 +188,31 @@ class StripeService
     }
 
     /**
+     * Reconcile pending payments older than the given threshold against Stripe API.
+     */
+    public function reconcilePendingPayments(int $olderThanMinutes = 10, int $limit = 100): int
+    {
+        $payments = $this->paymentRepository->getPendingOlderThan($olderThanMinutes, $limit);
+        $updated = 0;
+
+        foreach ($payments as $payment) {
+            $previousStatus = $payment->status;
+            $synced = $this->syncPaymentFromStripe($payment);
+
+            if ($synced->status !== $previousStatus) {
+                $updated++;
+            }
+        }
+
+        Log::info('Stripe payment reconciliation finished.', [
+            'checked' => $payments->count(),
+            'updated' => $updated,
+        ]);
+
+        return $updated;
+    }
+
+    /**
      * Re-queue a failed (dead-lettered) webhook event for another attempt.
      */
     public function retryWebhookEvent(StripeWebhookEvent $event): void

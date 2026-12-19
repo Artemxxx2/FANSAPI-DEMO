@@ -27,6 +27,18 @@ class StripePaymentRepository
     }
 
     /**
+     * @return Collection<int, StripePayment>
+     */
+    public function getPendingOlderThan(int $minutes = 10, int $limit = 100): Collection
+    {
+        return StripePayment::where('status', StripePaymentStatus::Pending)
+            ->where('created_at', '<=', now()->subMinutes($minutes))
+            ->oldest()
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): StripePayment
