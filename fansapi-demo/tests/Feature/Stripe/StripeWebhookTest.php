@@ -190,7 +190,7 @@ it('marks a payment as refunded on charge.refunded webhook job', function () {
         'payload' => [
             'id' => 'evt_charge_refunded',
             'type' => 'charge.refunded',
-            'data' => ['object' => ['id' => 'ch_123', 'payment_intent' => 'pi_to_refund']],
+            'data' => ['object' => ['id' => 'ch_123', 'payment_intent' => 'pi_to_refund', 'refunded' => true]],
         ],
     ]);
 

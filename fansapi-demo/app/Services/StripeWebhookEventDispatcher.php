@@ -111,6 +111,10 @@ class StripeWebhookEventDispatcher
      */
     private function handleChargeRefunded(array $object): void
     {
+        if (($object['refunded'] ?? false) !== true) {
+            return;
+        }
+
         $paymentIntentId = $object['payment_intent'] ?? null;
 
         if (is_string($paymentIntentId) && $paymentIntentId !== '') {

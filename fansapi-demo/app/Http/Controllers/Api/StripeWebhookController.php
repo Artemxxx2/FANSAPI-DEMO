@@ -21,8 +21,6 @@ class StripeWebhookController extends Controller
 
     private const RESULT_EVENT_KEY = 'event';
 
-    private const RESULT_FAILED_KEY = 'failed';
-
     public function __construct(
         private readonly StripeService $stripeService,
     ) {}
@@ -73,14 +71,6 @@ class StripeWebhookController extends Controller
         $result = $this->stripeService->processWebhookPayload($payload, $signatureHeader);
         $isDuplicate = $result[self::RESULT_DUPLICATE_KEY];
         $event = $result[self::RESULT_EVENT_KEY];
-        $failed = $result[self::RESULT_FAILED_KEY];
-
-        if ($failed) {
-            return response()->json([
-                'status' => 'error',
-                'event_id' => $event->stripe_event_id,
-            ], 500);
-        }
 
         return response()->json([
             'status' => 'ok',

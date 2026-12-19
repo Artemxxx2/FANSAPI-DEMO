@@ -18,9 +18,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
     Route::get('/two-factor-challenge', [AdminAuthController::class, 'showTwoFactorChallenge'])->name('two-factor.challenge');
-    Route::post('/two-factor-challenge', [AdminAuthController::class, 'verifyTwoFactorChallenge'])->name('two-factor.challenge.verify');
+    Route::post('/two-factor-challenge', [AdminAuthController::class, 'verifyTwoFactorChallenge'])->middleware('throttle:5,1')->name('two-factor.challenge.verify');
 
     Route::middleware('auth:admin')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');

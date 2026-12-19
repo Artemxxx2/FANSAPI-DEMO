@@ -74,8 +74,12 @@ class AdminDashboardController extends Controller
 
     public function retryWebhook(StripeWebhookEvent $event): RedirectResponse
     {
-        $this->stripeService->retryWebhookEvent($event);
+        try {
+            $this->stripeService->retryWebhookEvent($event);
 
-        return back()->with('success', 'Webhook event re-queued for processing.');
+            return back()->with('success', 'Webhook event re-queued for processing.');
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 }

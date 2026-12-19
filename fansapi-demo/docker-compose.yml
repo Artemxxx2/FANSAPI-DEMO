@@ -25,6 +25,34 @@ services:
         depends_on:
             - db
 
+    queue:
+        build:
+            context: .
+            dockerfile: Dockerfile-php
+        container_name: laravel-queue
+        working_dir: /var/www/html
+        command: php artisan queue:work --tries=5
+        restart: unless-stopped
+        volumes:
+            - ./:/var/www/html
+            - /var/www/html/vendor
+        depends_on:
+            - db
+
+    scheduler:
+        build:
+            context: .
+            dockerfile: Dockerfile-php
+        container_name: laravel-scheduler
+        working_dir: /var/www/html
+        command: php artisan schedule:work
+        restart: unless-stopped
+        volumes:
+            - ./:/var/www/html
+            - /var/www/html/vendor
+        depends_on:
+            - db
+
     nginx:
         image: nginx:alpine
         container_name: laravel-nginx

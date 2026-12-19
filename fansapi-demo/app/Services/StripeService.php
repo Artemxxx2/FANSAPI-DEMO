@@ -128,7 +128,7 @@ class StripeService
      * Persist a verified Stripe webhook event idempotently and dispatch async processing.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{event: StripeWebhookEvent, duplicate: bool, failed: bool}
+     * @return array{event: StripeWebhookEvent, duplicate: bool}
      */
     public function processWebhookPayload(array $payload, ?string $signatureHeader): array
     {
@@ -149,7 +149,7 @@ class StripeService
         $shouldRetry = ! $event->wasRecentlyCreated && $event->status === StripeWebhookEventStatus::Failed;
 
         if (! $event->wasRecentlyCreated && ! $shouldRetry) {
-            return ['event' => $event, 'duplicate' => true, 'failed' => false];
+            return ['event' => $event, 'duplicate' => true];
         }
 
         if ($shouldRetry) {
@@ -167,7 +167,7 @@ class StripeService
 
         ProcessStripeWebhookJob::dispatch($event->id);
 
-        return ['event' => $event, 'duplicate' => false, 'failed' => false];
+        return ['event' => $event, 'duplicate' => false];
     }
 
     /**
@@ -217,6 +217,10 @@ class StripeService
      */
     public function retryWebhookEvent(StripeWebhookEvent $event): void
     {
+        if ($event->status !== StripeWebhookEventStatus::Failed) {
+            throw new RuntimeException('Only failed webhook events can be retried.');
+        }
+
         $event->update([
             'status' => StripeWebhookEventStatus::Received,
             'error_message' => null,

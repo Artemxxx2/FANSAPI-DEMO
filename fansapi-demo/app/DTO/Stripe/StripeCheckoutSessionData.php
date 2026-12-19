@@ -2,6 +2,8 @@
 
 namespace App\DTO\Stripe;
 
+use InvalidArgumentException;
+
 final readonly class StripeCheckoutSessionData
 {
     private const DEFAULT_PRODUCT_NAME = 'FansAPI Demo Payment';
@@ -20,10 +22,14 @@ final readonly class StripeCheckoutSessionData
         string $amount,
         string $productName = self::DEFAULT_PRODUCT_NAME,
     ): self {
-        $normalized = str_replace(',', '.', trim($amount));
-        /** @var numeric-string $numericAmount */
-        $numericAmount = is_numeric($normalized) ? $normalized : '0';
-        $amountMinor = (int) bcmul($numericAmount, '100', 0);
+        $trimmed = trim($amount);
+
+        if (! preg_match('/^\d+(?:\.\d{1,2})?$/', $trimmed)) {
+            throw new InvalidArgumentException("Invalid monetary amount format: [{$amount}].");
+        }
+
+        /** @var numeric-string $trimmed */
+        $amountMinor = (int) bcmul($trimmed, '100', 0);
         $formattedAmount = bcdiv((string) $amountMinor, '100', 2);
 
         return new self(
