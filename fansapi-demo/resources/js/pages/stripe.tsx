@@ -1,15 +1,21 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, CreditCard } from 'lucide-react';
-import { useState } from 'react';
 import { StripePaymentForm } from '@/components/pages/stripe/stripe-payment-form';
 import { StripePaymentReceiptCard } from '@/components/pages/stripe/stripe-payment-receipt';
-import type { StripeMockReceipt } from '@/components/pages/stripe/types';
+import type { StripeReceipt } from '@/components/pages/stripe/types';
 import { useTranslation } from '@/i18n';
 import { LanguageSwitcher } from '@/shared/components/language-switcher';
 
-export default function StripePage() {
+interface StripePageProps {
+    receipt?: StripeReceipt | null;
+    cancelled?: boolean;
+}
+
+export default function StripePage({
+    receipt = null,
+    cancelled = false,
+}: StripePageProps) {
     const { t } = useTranslation();
-    const [receipt, setReceipt] = useState<StripeMockReceipt | null>(null);
 
     return (
         <>
@@ -48,13 +54,19 @@ export default function StripePage() {
                         </p>
                     </div>
 
+                    {cancelled && !receipt && (
+                        <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-center text-sm text-amber-800 dark:text-amber-300">
+                            {t('stripe.cancelledMessage')}
+                        </div>
+                    )}
+
                     {receipt ? (
                         <StripePaymentReceiptCard
                             receipt={receipt}
-                            onReset={() => setReceipt(null)}
+                            onReset={() => router.visit('/stripe')}
                         />
                     ) : (
-                        <StripePaymentForm onSuccess={setReceipt} />
+                        <StripePaymentForm />
                     )}
                 </div>
             </div>

@@ -41,6 +41,7 @@
         "modeValue": "Frontend mock (no real charge)",
         "payButton": "Pay with Stripe",
         "processingButton": "Processing...",
+        "cancelledMessage": "Payment was cancelled. You can try again below.",
         "success": {
             "title": "Mock payment succeeded",
             "description": "Simulated payment completed. No real funds were charged.",

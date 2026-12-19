@@ -41,6 +41,7 @@
         "modeValue": "Esiotsa simulatsioon (päris tasu ei võeta)",
         "payButton": "Maksa Stripe'iga",
         "processingButton": "Töötlemine...",
+        "cancelledMessage": "Makse tühistati. Saate allpool uuesti proovida.",
         "success": {
             "title": "Simuleeritud makse õnnestus",
             "description": "Testmakse on lõpetatud. Päris raha ei debiteeritud.",

@@ -9,10 +9,10 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useTranslation } from '@/i18n';
-import type { StripeMockReceipt } from './types';
+import type { StripeReceipt } from './types';
 
 interface StripePaymentReceiptCardProps {
-    receipt: StripeMockReceipt;
+    receipt: StripeReceipt;
     onReset: () => void;
 }
 
@@ -73,7 +73,7 @@ export function StripePaymentReceiptCard({
                             variant="secondary"
                             className="bg-emerald-500/15 font-mono text-emerald-700 dark:text-emerald-300"
                         >
-                            {t('stripe.success.statusValue')}
+                            {receipt.status ?? t('stripe.success.statusValue')}
                         </Badge>
                     </div>
                 </div>
