@@ -6,6 +6,7 @@ use App\DTO\Stripe\StripeCheckoutSessionData;
 use App\DTO\Stripe\StripePaymentSyncData;
 use App\Enums\StripePaymentStatus;
 use App\Enums\StripeWebhookEventStatus;
+use App\Jobs\ProcessStripeWebhookJob;
 use App\Models\StripePayment;
 use App\Models\StripeWebhookEvent;
 use App\Repositories\StripePaymentRepository;
@@ -124,7 +125,7 @@ class StripeService
     }
 
     /**
-     * Store and process a verified Stripe webhook event idempotently.
+     * Persist a verified Stripe webhook event idempotently and dispatch async processing.
      *
      * @param  array<string, mixed>  $payload
      * @return array{event: StripeWebhookEvent, duplicate: bool, failed: bool}
@@ -151,36 +152,52 @@ class StripeService
             return ['event' => $event, 'duplicate' => true, 'failed' => false];
         }
 
-        Log::info('Stripe webhook received.', [
+        if ($shouldRetry) {
+            $event->update([
+                'status' => StripeWebhookEventStatus::Received,
+                'error_message' => null,
+            ]);
+        }
+
+        Log::info('Stripe webhook queued for processing.', [
             'stripe_event_id' => $event->stripe_event_id,
             'type' => $event->type,
             'retry' => $shouldRetry,
         ]);
 
-        try {
-            return DB::transaction(function () use ($event, $payload, $shouldRetry): array {
-                $lockedEvent = $this->webhookEventRepository->lockById($event->id) ?? $event;
+        ProcessStripeWebhookJob::dispatch($event->id);
 
-                if ($shouldRetry && $lockedEvent->status === StripeWebhookEventStatus::Processed) {
-                    return ['event' => $lockedEvent, 'duplicate' => true, 'failed' => false];
-                }
+        return ['event' => $event, 'duplicate' => false, 'failed' => false];
+    }
 
-                $this->webhookDispatcher->dispatch($lockedEvent->type, $payload);
-                $this->webhookEventRepository->markProcessed($lockedEvent);
+    /**
+     * Process a persisted Stripe webhook event inside a locked DB transaction.
+     */
+    public function handleQueuedWebhookEvent(int $eventId): void
+    {
+        DB::transaction(function () use ($eventId): void {
+            $lockedEvent = $this->webhookEventRepository->lockById($eventId);
 
-                return ['event' => $lockedEvent, 'duplicate' => false, 'failed' => false];
-            });
-        } catch (Throwable $e) {
-            $this->webhookEventRepository->markFailed($event, $e->getMessage());
+            if (! $lockedEvent || $lockedEvent->status === StripeWebhookEventStatus::Processed) {
+                return;
+            }
 
-            Log::error('Stripe webhook processing failed.', [
-                'stripe_event_id' => $event->stripe_event_id,
-                'type' => $event->type,
-                'error' => $e->getMessage(),
-            ]);
+            $this->webhookDispatcher->dispatch($lockedEvent->type, $lockedEvent->payload);
+            $this->webhookEventRepository->markProcessed($lockedEvent);
+        });
+    }
 
-            return ['event' => $event, 'duplicate' => false, 'failed' => true];
-        }
+    /**
+     * Re-queue a failed (dead-lettered) webhook event for another attempt.
+     */
+    public function retryWebhookEvent(StripeWebhookEvent $event): void
+    {
+        $event->update([
+            'status' => StripeWebhookEventStatus::Received,
+            'error_message' => null,
+        ]);
+
+        ProcessStripeWebhookJob::dispatch($event->id);
     }
 
     private function makeClient(): StripeClient

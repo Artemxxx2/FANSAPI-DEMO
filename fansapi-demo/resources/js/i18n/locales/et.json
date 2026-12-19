@@ -85,7 +85,10 @@
             "webhooks": {
                 "title": "Stripe'i webhooki sündmused",
                 "description": "Sissetulevate webhookide logi. JSON payloadi nägemiseks klõpsake real.",
-                "empty": "Webhooki sündmusi veel pole."
+                "empty": "Webhooki sündmusi veel pole.",
+                "failedAlert": "Mõned webhooki sündmused ebaõnnestusid pärast korduskatseid (dead-letter).",
+                "retry": "Proovi uuesti",
+                "retrying": "Kordamine..."
             },
             "twoFactorAlert": {
                 "title": "Kaheastmeline autentimine pole lubatud",

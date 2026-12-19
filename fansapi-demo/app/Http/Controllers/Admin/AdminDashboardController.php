@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\StripePayment;
+use App\Models\StripeWebhookEvent;
 use App\Services\StripeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -69,5 +70,12 @@ class AdminDashboardController extends Controller
 
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    public function retryWebhook(StripeWebhookEvent $event): RedirectResponse
+    {
+        $this->stripeService->retryWebhookEvent($event);
+
+        return back()->with('success', 'Webhook event re-queued for processing.');
     }
 }

@@ -25,6 +25,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:admin')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::post('/payments/{payment}/refund', [AdminDashboardController::class, 'refund'])->name('payments.refund');
+        Route::post('/webhooks/{event}/retry', [AdminDashboardController::class, 'retryWebhook'])->name('webhooks.retry');
         Route::get('/two-factor', [AdminTwoFactorController::class, 'show'])->name('two-factor.show');
         Route::post('/two-factor/enable', [AdminTwoFactorController::class, 'enable'])->name('two-factor.enable');
         Route::post('/two-factor/confirm', [AdminTwoFactorController::class, 'confirm'])->name('two-factor.confirm');

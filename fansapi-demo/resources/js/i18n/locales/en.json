@@ -85,7 +85,10 @@
             "webhooks": {
                 "title": "Stripe Webhook Events",
                 "description": "Incoming webhook log. Click any row to inspect payload JSON.",
-                "empty": "No webhook events yet."
+                "empty": "No webhook events yet.",
+                "failedAlert": "Some webhook events failed after retries (dead-letter).",
+                "retry": "Retry",
+                "retrying": "Retrying..."
             },
             "twoFactorAlert": {
                 "title": "Two-factor authentication is not enabled",

@@ -85,7 +85,10 @@
             "webhooks": {
                 "title": "Події Stripe Webhook",
                 "description": "Журнал вхідних вебхуків. Натисніть на рядок, щоб переглянути JSON payload.",
-                "empty": "Подій webhook ще немає."
+                "empty": "Подій webhook ще немає.",
+                "failedAlert": "Деякі події webhook не вдалося обробити після повторних спроб (dead-letter).",
+                "retry": "Повторити",
+                "retrying": "Повтор..."
             },
             "twoFactorAlert": {
                 "title": "Двофакторну автентифікацію не увімкнено",

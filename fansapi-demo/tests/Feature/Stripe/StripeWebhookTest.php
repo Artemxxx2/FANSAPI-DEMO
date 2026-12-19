@@ -2,10 +2,12 @@
 
 use App\Enums\StripePaymentStatus;
 use App\Enums\StripeWebhookEventStatus;
+use App\Jobs\ProcessStripeWebhookJob;
 use App\Models\StripePayment;
 use App\Models\StripeWebhookEvent;
-use App\Services\StripeWebhookEventDispatcher;
+use App\Services\StripeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -43,7 +45,8 @@ it('rejects requests with an invalid signature', function () {
     expect(StripeWebhookEvent::count())->toBe(0);
 });
 
-it('stores a valid webhook event and marks duplicate deliveries', function () {
+it('queues a valid webhook event and ignores duplicate deliveries', function () {
+    Queue::fake();
     $secret = 'whsec_test_secret';
     config()->set('services.stripe.webhook_secret', $secret);
 
@@ -77,18 +80,24 @@ it('stores a valid webhook event and marks duplicate deliveries', function () {
             'event_id' => 'evt_valid_1',
         ]);
 
+    Queue::assertPushed(ProcessStripeWebhookJob::class, 1);
     expect(StripeWebhookEvent::count())->toBe(1);
-    expect(StripeWebhookEvent::first()->status)->toBe(StripeWebhookEventStatus::Processed);
+    expect(StripeWebhookEvent::first()->status)->toBe(StripeWebhookEventStatus::Received);
 });
 
-it('returns 500 when processing fails and retries failed events on redelivery', function () {
+it('re-queues a previously failed webhook event on redelivery', function () {
+    Queue::fake();
     $secret = 'whsec_test_secret';
     config()->set('services.stripe.webhook_secret', $secret);
 
-    $mockDispatcher = Mockery::mock(StripeWebhookEventDispatcher::class);
-    $mockDispatcher->shouldReceive('dispatch')->once()->andThrow(new RuntimeException('Temporary failure'));
-    $mockDispatcher->shouldReceive('dispatch')->once()->andReturnNull();
-    $this->app->instance(StripeWebhookEventDispatcher::class, $mockDispatcher);
+    StripeWebhookEvent::create([
+        'stripe_event_id' => 'evt_retry_1',
+        'type' => 'payment_intent.succeeded',
+        'status' => StripeWebhookEventStatus::Failed,
+        'livemode' => false,
+        'payload' => ['id' => 'evt_retry_1', 'type' => 'payment_intent.succeeded'],
+        'error_message' => 'Previous timeout',
+    ]);
 
     $payload = json_encode([
         'id' => 'evt_retry_1',
@@ -96,19 +105,9 @@ it('returns 500 when processing fails and retries failed events on redelivery', 
         'data' => ['object' => ['id' => 'pi_retry_1']],
     ]);
 
-    $sig = signStripePayload($payload, $secret);
-
     $this->call('POST', '/api/stripe/webhook', [], [], [], [
         'CONTENT_TYPE' => 'application/json',
-        'HTTP_STRIPE_SIGNATURE' => $sig,
-    ], $payload)
-        ->assertStatus(500);
-
-    expect(StripeWebhookEvent::first()->status)->toBe(StripeWebhookEventStatus::Failed);
-
-    $this->call('POST', '/api/stripe/webhook', [], [], [], [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_STRIPE_SIGNATURE' => $sig,
+        'HTTP_STRIPE_SIGNATURE' => signStripePayload($payload, $secret),
     ], $payload)
         ->assertOk()
         ->assertJson([
@@ -117,13 +116,34 @@ it('returns 500 when processing fails and retries failed events on redelivery', 
             'event_id' => 'evt_retry_1',
         ]);
 
-    expect(StripeWebhookEvent::first()->status)->toBe(StripeWebhookEventStatus::Processed);
+    Queue::assertPushed(ProcessStripeWebhookJob::class, 1);
+    expect(StripeWebhookEvent::first()->status)->toBe(StripeWebhookEventStatus::Received);
+});
+
+it('uses exponential backoff with jitter and marks dead-letter on failure', function () {
+    $event = StripeWebhookEvent::create([
+        'stripe_event_id' => 'evt_dead_letter',
+        'type' => 'payment_intent.succeeded',
+        'status' => StripeWebhookEventStatus::Received,
+        'livemode' => false,
+        'payload' => ['id' => 'evt_dead_letter', 'type' => 'payment_intent.succeeded'],
+    ]);
+
+    $job = new ProcessStripeWebhookJob($event->id);
+    $backoff = $job->backoff();
+
+    expect($backoff)->toHaveCount(4);
+    expect($backoff[0])->toBeGreaterThanOrEqual(5)->toBeLessThanOrEqual(10);
+    expect($backoff[3])->toBeGreaterThanOrEqual(135)->toBeLessThanOrEqual(270);
+
+    $job->failed(new RuntimeException('Permanent error'));
+
+    $fresh = $event->fresh();
+    expect($fresh->status)->toBe(StripeWebhookEventStatus::Failed);
+    expect($fresh->error_message)->toBe('Permanent error');
 });
 
 it('does not overwrite a refunded payment with a late payment_intent.succeeded event', function () {
-    $secret = 'whsec_test_secret';
-    config()->set('services.stripe.webhook_secret', $secret);
-
     $payment = StripePayment::create([
         'stripe_session_id' => 'cs_refunded_1',
         'stripe_payment_intent_id' => 'pi_refunded_1',
@@ -133,24 +153,25 @@ it('does not overwrite a refunded payment with a late payment_intent.succeeded e
         'status' => StripePaymentStatus::Refunded,
     ]);
 
-    $payload = json_encode([
-        'id' => 'evt_late_succeeded',
+    $event = StripeWebhookEvent::create([
+        'stripe_event_id' => 'evt_late_succeeded',
         'type' => 'payment_intent.succeeded',
-        'data' => ['object' => ['id' => 'pi_refunded_1']],
+        'status' => StripeWebhookEventStatus::Received,
+        'livemode' => false,
+        'payload' => [
+            'id' => 'evt_late_succeeded',
+            'type' => 'payment_intent.succeeded',
+            'data' => ['object' => ['id' => 'pi_refunded_1']],
+        ],
     ]);
 
-    $this->call('POST', '/api/stripe/webhook', [], [], [], [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_STRIPE_SIGNATURE' => signStripePayload($payload, $secret),
-    ], $payload)->assertOk();
+    (new ProcessStripeWebhookJob($event->id))->handle(app(StripeService::class));
 
     expect($payment->fresh()->status)->toBe(StripePaymentStatus::Refunded);
+    expect($event->fresh()->status)->toBe(StripeWebhookEventStatus::Processed);
 });
 
-it('marks a payment as refunded on charge.refunded webhook', function () {
-    $secret = 'whsec_test_secret';
-    config()->set('services.stripe.webhook_secret', $secret);
-
+it('marks a payment as refunded on charge.refunded webhook job', function () {
     $payment = StripePayment::create([
         'stripe_session_id' => 'cs_to_refund',
         'stripe_payment_intent_id' => 'pi_to_refund',
@@ -161,16 +182,20 @@ it('marks a payment as refunded on charge.refunded webhook', function () {
         'paid_at' => now(),
     ]);
 
-    $payload = json_encode([
-        'id' => 'evt_charge_refunded',
+    $event = StripeWebhookEvent::create([
+        'stripe_event_id' => 'evt_charge_refunded',
         'type' => 'charge.refunded',
-        'data' => ['object' => ['id' => 'ch_123', 'payment_intent' => 'pi_to_refund']],
+        'status' => StripeWebhookEventStatus::Received,
+        'livemode' => false,
+        'payload' => [
+            'id' => 'evt_charge_refunded',
+            'type' => 'charge.refunded',
+            'data' => ['object' => ['id' => 'ch_123', 'payment_intent' => 'pi_to_refund']],
+        ],
     ]);
 
-    $this->call('POST', '/api/stripe/webhook', [], [], [], [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_STRIPE_SIGNATURE' => signStripePayload($payload, $secret),
-    ], $payload)->assertOk();
+    (new ProcessStripeWebhookJob($event->id))->handle(app(StripeService::class));
 
     expect($payment->fresh()->status)->toBe(StripePaymentStatus::Refunded);
+    expect($event->fresh()->status)->toBe(StripeWebhookEventStatus::Processed);
 });
