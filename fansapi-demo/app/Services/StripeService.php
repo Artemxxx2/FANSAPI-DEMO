@@ -10,6 +10,7 @@ use App\Models\StripePayment;
 use App\Models\StripeWebhookEvent;
 use App\Repositories\StripePaymentRepository;
 use App\Repositories\StripeWebhookEventRepository;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Stripe\StripeClient;
@@ -29,7 +30,7 @@ class StripeService
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, StripePayment>
+     * @return Collection<int, StripePayment>
      */
     public function getLatestPayments(int $limit = 100)
     {
@@ -37,7 +38,7 @@ class StripeService
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, StripeWebhookEvent>
+     * @return Collection<int, StripeWebhookEvent>
      */
     public function getLatestWebhookEvents(int $limit = 100)
     {
@@ -110,7 +111,7 @@ class StripeService
      * Store and process a verified Stripe webhook event idempotently.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{event: StripeWebhookEvent, duplicate: bool}
+     * @return array{event: StripeWebhookEvent, duplicate: bool, failed: bool}
      */
     public function processWebhookPayload(array $payload, ?string $signatureHeader): array
     {
@@ -128,13 +129,16 @@ class StripeService
             ],
         );
 
-        if (! $event->wasRecentlyCreated) {
-            return ['event' => $event, 'duplicate' => true];
+        $shouldRetry = ! $event->wasRecentlyCreated && $event->status === StripeWebhookEventStatus::Failed;
+
+        if (! $event->wasRecentlyCreated && ! $shouldRetry) {
+            return ['event' => $event, 'duplicate' => true, 'failed' => false];
         }
 
         Log::info('Stripe webhook received.', [
             'stripe_event_id' => $event->stripe_event_id,
             'type' => $event->type,
+            'retry' => $shouldRetry,
         ]);
 
         try {
@@ -148,9 +152,11 @@ class StripeService
                 'type' => $event->type,
                 'error' => $e->getMessage(),
             ]);
+
+            return ['event' => $event, 'duplicate' => false, 'failed' => true];
         }
 
-        return ['event' => $event, 'duplicate' => false];
+        return ['event' => $event, 'duplicate' => false, 'failed' => false];
     }
 
     private function makeClient(): StripeClient

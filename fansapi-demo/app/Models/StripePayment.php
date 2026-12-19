@@ -3,8 +3,25 @@
 namespace App\Models;
 
 use App\Enums\StripePaymentStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $stripe_session_id
+ * @property string|null $stripe_payment_intent_id
+ * @property string $currency
+ * @property string $amount
+ * @property int $amount_minor
+ * @property StripePaymentStatus $status
+ * @property string|null $customer_email
+ * @property string|null $checkout_url
+ * @property array<string, mixed>|null $metadata
+ * @property CarbonInterface|null $paid_at
+ * @property CarbonInterface|null $created_at
+ * @property CarbonInterface|null $updated_at
+ * @property-read string $symbol
+ */
 class StripePayment extends Model
 {
     /**
@@ -62,7 +79,7 @@ class StripePayment extends Model
             'symbol' => $symbol,
             'formattedAmount' => $symbol.number_format((float) $this->amount, 2, '.', ''),
             'minorUnits' => $this->amount_minor,
-            'status' => $this->status instanceof StripePaymentStatus ? $this->status->value : $this->status,
+            'status' => $this->status->value,
             'customerEmail' => $this->customer_email,
         ];
     }

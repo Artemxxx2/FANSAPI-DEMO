@@ -74,7 +74,7 @@ class StripePaymentController extends Controller
             ]);
 
             return response()->json([
-                'message' => $e->getMessage(),
+                'message' => 'Unable to create checkout session. Please try again later.',
             ], 502);
         }
 

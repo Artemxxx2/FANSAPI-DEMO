@@ -34,7 +34,7 @@ class AdminDashboardController extends Controller
                 'id' => $event->id,
                 'stripeEventId' => $event->stripe_event_id,
                 'type' => $event->type,
-                'status' => $event->status instanceof \BackedEnum ? $event->status->value : $event->status,
+                'status' => $event->status->value,
                 'livemode' => $event->livemode,
                 'errorMessage' => $event->error_message,
                 'processedAt' => $event->processed_at?->toDateTimeString(),

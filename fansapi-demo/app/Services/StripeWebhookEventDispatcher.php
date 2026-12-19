@@ -29,6 +29,7 @@ class StripeWebhookEventDispatcher
             'checkout.session.expired' => $this->handleCheckoutSessionExpired(...),
             'payment_intent.succeeded' => $this->handlePaymentIntentSucceeded(...),
             'payment_intent.payment_failed' => $this->handlePaymentIntentFailed(...),
+            'charge.refunded' => $this->handleChargeRefunded(...),
         ];
 
         $handler = $handlers[$type] ?? null;
@@ -102,6 +103,18 @@ class StripeWebhookEventDispatcher
 
         if ($paymentIntentId !== null) {
             $this->paymentRepository->markFailedByPaymentIntentId($paymentIntentId);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $object
+     */
+    private function handleChargeRefunded(array $object): void
+    {
+        $paymentIntentId = $object['payment_intent'] ?? null;
+
+        if (is_string($paymentIntentId) && $paymentIntentId !== '') {
+            $this->paymentRepository->markRefundedByPaymentIntentId($paymentIntentId);
         }
     }
 }

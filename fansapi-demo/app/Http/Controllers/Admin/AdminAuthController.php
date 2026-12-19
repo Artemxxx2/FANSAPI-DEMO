@@ -18,6 +18,7 @@ use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 class AdminAuthController extends Controller
 {
     private const SESSION_2FA_ID_KEY = 'admin_2fa_id';
+
     private const SESSION_2FA_REMEMBER_KEY = 'admin_2fa_remember';
 
     public function showLogin(): Response|RedirectResponse

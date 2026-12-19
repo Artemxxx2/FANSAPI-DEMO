@@ -42,13 +42,14 @@ class StripePaymentRepository
     public function markExpiredBySessionId(string $sessionId): int
     {
         return StripePayment::where('stripe_session_id', $sessionId)
-            ->where('status', StripePaymentStatus::Pending)
+            ->whereIn('status', StripePaymentStatus::allowedFrom(StripePaymentStatus::Expired))
             ->update(['status' => StripePaymentStatus::Expired]);
     }
 
     public function markSucceededByPaymentIntentId(string $paymentIntentId): int
     {
         return StripePayment::where('stripe_payment_intent_id', $paymentIntentId)
+            ->whereIn('status', StripePaymentStatus::allowedFrom(StripePaymentStatus::Succeeded))
             ->update([
                 'status' => StripePaymentStatus::Succeeded,
                 'paid_at' => now(),
@@ -58,7 +59,15 @@ class StripePaymentRepository
     public function markFailedByPaymentIntentId(string $paymentIntentId): int
     {
         return StripePayment::where('stripe_payment_intent_id', $paymentIntentId)
+            ->whereIn('status', StripePaymentStatus::allowedFrom(StripePaymentStatus::Failed))
             ->update(['status' => StripePaymentStatus::Failed]);
+    }
+
+    public function markRefundedByPaymentIntentId(string $paymentIntentId): int
+    {
+        return StripePayment::where('stripe_payment_intent_id', $paymentIntentId)
+            ->whereIn('status', StripePaymentStatus::allowedFrom(StripePaymentStatus::Refunded))
+            ->update(['status' => StripePaymentStatus::Refunded]);
     }
 
     public function markRefunded(StripePayment $payment): StripePayment
