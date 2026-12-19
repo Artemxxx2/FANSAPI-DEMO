@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StripeWebhookEventStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class StripeWebhookEvent extends Model
@@ -27,6 +28,7 @@ class StripeWebhookEvent extends Model
     protected function casts(): array
     {
         return [
+            'status' => StripeWebhookEventStatus::class,
             'livemode' => 'boolean',
             'payload' => 'array',
             'processed_at' => 'datetime',

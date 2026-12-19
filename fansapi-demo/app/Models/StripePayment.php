@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StripePaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class StripePayment extends Model
@@ -30,6 +31,7 @@ class StripePayment extends Model
         return [
             'amount' => 'decimal:2',
             'amount_minor' => 'integer',
+            'status' => StripePaymentStatus::class,
             'metadata' => 'array',
             'paid_at' => 'datetime',
         ];
@@ -60,7 +62,7 @@ class StripePayment extends Model
             'symbol' => $symbol,
             'formattedAmount' => $symbol.number_format((float) $this->amount, 2, '.', ''),
             'minorUnits' => $this->amount_minor,
-            'status' => $this->status,
+            'status' => $this->status instanceof StripePaymentStatus ? $this->status->value : $this->status,
             'customerEmail' => $this->customer_email,
         ];
     }
